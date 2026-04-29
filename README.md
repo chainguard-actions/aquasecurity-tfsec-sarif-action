@@ -1,6 +1,12 @@
 # aquasecurity/tfsec-sarif-action
 
-Hardened GitHub Action by [Chainguard](https://www.chainguard.dev).
+Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at [https://github.com/aquasecurity/tfsec-sarif-action](https://github.com/aquasecurity/tfsec-sarif-action).
+
+## Versions
+
+| Version | Tag | Upstream commit |
+|---------|-----|-----------------|
+| v0.1.4 | [`v0.1.4`](https://github.com/chainguard-actions/tfsec-sarif-action/tree/v0.1.4) | — |
 
 ## Privacy
 
