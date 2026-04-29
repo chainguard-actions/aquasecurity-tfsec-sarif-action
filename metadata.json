@@ -1,5 +1,5 @@
 {
   "owner": "aquasecurity",
   "name": "tfsec-sarif-action",
-  "visibility": ""
+  "visibility": "internal"
 }
