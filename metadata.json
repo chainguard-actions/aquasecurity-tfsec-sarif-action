@@ -1,6 +1,0 @@
-{
-  "owner": "aquasecurity",
-  "name": "tfsec-sarif-action",
-  "visibility": "internal",
-  "block_publish": false
-}
