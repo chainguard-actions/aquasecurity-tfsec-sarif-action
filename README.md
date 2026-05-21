@@ -6,7 +6,7 @@ Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at
 
 | Version | Tag | Upstream commit |
 |---------|-----|-----------------|
-| v0.1.4 | [`v0.1.4`](https://github.com/chainguard-actions/tfsec-sarif-action/tree/v0.1.4) | — |
+| v0.1.4 | [`v0.1.4`](https://github.com/chainguard-actions/aquasecurity--tfsec-sarif-action/tree/v0.1.4) | — |
 
 ## Privacy
 
