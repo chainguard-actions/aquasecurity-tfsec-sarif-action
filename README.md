@@ -1,5 +1,7 @@
 # aquasecurity/tfsec-sarif-action
 
+Run tfsec against terraform code base and upload the sarif output to the github repo
+
 Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at [https://github.com/aquasecurity/tfsec-sarif-action](https://github.com/aquasecurity/tfsec-sarif-action).
 
 ## Versions
