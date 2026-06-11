@@ -1,0 +1,31 @@
+name: Test tfvars_file input
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          working_directory: actions/hardened/aquasecurity--tfsec-sarif-action/v0.1.4/tests/fixtures/terraform
+          sarif_file: /tmp/tfsec-tfvars.sarif
+          tfvars_file: ${{ github.workspace }}/actions/hardened/aquasecurity--tfsec-sarif-action/v0.1.4/tests/fixtures/terraform/terraform.tfvars
+      - name: Assert sarif file was created
+        run: |
+          if [ ! -f /tmp/tfsec-tfvars.sarif ]; then
+            echo "FAIL: sarif file was not created at /tmp/tfsec-tfvars.sarif"
+            exit 1
+          fi
+          echo "PASS: sarif file exists"
+      - name: Assert return code output is set
+        env:
+          ACTUAL: ${{ steps.action.outputs.tfsec-return-code }}
+        run: |
+          echo "actual tfsec-return-code: $ACTUAL"
+          if [ -z "$ACTUAL" ]; then
+            echo "FAIL: tfsec-return-code output was empty"
+            exit 1
+          fi
+          echo "PASS: tfsec-return-code=$ACTUAL"

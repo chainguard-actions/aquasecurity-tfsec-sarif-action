@@ -1,0 +1,5 @@
+severity_overrides:
+  - rule_id: aws-s3-enable-bucket-logging
+    new_severity: LOW
+  - rule_id: aws-s3-enable-versioning
+    new_severity: LOW
