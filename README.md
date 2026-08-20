@@ -8,7 +8,7 @@ Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at
 
 | Version | Tag | Upstream commit |
 |---------|-----|-----------------|
-| v0.1.4 | [`v0.1.4`](https://github.com/chainguard-actions/aquasecurity-tfsec-sarif-action/tree/v0.1.4) | — |
+| v0.1.4 | [`v0.1.4`](https://github.com/chainguard-actions/aquasecurity-tfsec-sarif-action/tree/v0.1.4) | [`21ded20`](https://github.com/aquasecurity/tfsec-sarif-action/commit/21ded20e8ca120cd9d3d6ab04ef746477542a608) |
 
 ## Privacy
 
