@@ -1,4 +1,4 @@
-name: Test tfvars_file input
+name: Test tfsec scan with tfvars file
 on:
   workflow_dispatch:
 jobs:
@@ -6,26 +6,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up git origin reachable inside the Docker container
+        run: |
+          git config user.email "test@example.com"
+          git config user.name "Test User"
+          rm -rf "$GITHUB_WORKSPACE/.git-remote"
+          git init --bare "$GITHUB_WORKSPACE/.git-remote"
+          git push "$GITHUB_WORKSPACE/.git-remote" HEAD:refs/heads/act-harness
+          git remote set-url origin "$GITHUB_WORKSPACE/.git-remote" 2>/dev/null || \
+            git remote add origin "$GITHUB_WORKSPACE/.git-remote"
+
       - id: action
         uses: .
         with:
-          working_directory: actions/hardened/aquasecurity--tfsec-sarif-action/v0.1.4/tests/fixtures/terraform
-          sarif_file: /tmp/tfsec-tfvars.sarif
-          tfvars_file: ${{ github.workspace }}/actions/hardened/aquasecurity--tfsec-sarif-action/v0.1.4/tests/fixtures/terraform/terraform.tfvars
-      - name: Assert sarif file was created
-        run: |
-          if [ ! -f /tmp/tfsec-tfvars.sarif ]; then
-            echo "FAIL: sarif file was not created at /tmp/tfsec-tfvars.sarif"
-            exit 1
-          fi
-          echo "PASS: sarif file exists"
-      - name: Assert return code output is set
+          working_directory: tests/fixtures/terraform-with-vars
+          sarif_file: tfsec-tfvars.sarif
+          tfvars_file: tests/fixtures/terraform-with-vars/test.tfvars
+
+      - name: Assert tfsec-return-code output is set
         env:
-          ACTUAL: ${{ steps.action.outputs.tfsec-return-code }}
+          RETURN_CODE: ${{ steps.action.outputs.tfsec-return-code }}
         run: |
-          echo "actual tfsec-return-code: $ACTUAL"
-          if [ -z "$ACTUAL" ]; then
-            echo "FAIL: tfsec-return-code output was empty"
+          echo "tfsec-return-code: $RETURN_CODE"
+          if [ -z "$RETURN_CODE" ]; then
+            echo "FAIL: tfsec-return-code output is empty"
             exit 1
           fi
-          echo "PASS: tfsec-return-code=$ACTUAL"
+          echo "PASS: tfsec-return-code is '$RETURN_CODE'"
+
+      - name: Assert SARIF file was created
+        run: |
+          if [ ! -f "$GITHUB_WORKSPACE/tfsec-tfvars.sarif" ]; then
+            echo "FAIL: tfsec-tfvars.sarif was not created"
+            exit 1
+          fi
+          echo "PASS: tfsec-tfvars.sarif exists"
+          cat "$GITHUB_WORKSPACE/tfsec-tfvars.sarif"

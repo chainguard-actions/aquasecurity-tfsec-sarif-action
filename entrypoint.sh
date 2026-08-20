@@ -24,31 +24,31 @@ fi
 # sha256sum -c tfsec-linux-amd64.checksum
 # install tfsec-linux-amd64 /usr/local/bin/tfsec
 
-# Build argument arrays to safely handle multi-word options without shell injection
+# Build the argument arrays safely
+TFVARS_OPTION=()
+CONFIG_FILE_OPTION=()
+TFSEC_ARGS_OPTION=()
 
 # if input vars file then add to arguments
-TFVARS_OPTION=()
 if [ -n "${INPUT_TFVARS_FILE}" ]; then
   echo "Using tfvars file ${INPUT_TFVARS_FILE}"
   TFVARS_OPTION=("--tfvars-file" "${INPUT_TFVARS_FILE}")
 fi
 
 # if config file passed, add config to the arguments
-CONFIG_FILE_OPTION=()
 if [ -n "${INPUT_CONFIG_FILE}" ]; then
   echo "Using config file ${INPUT_CONFIG_FILE}"
   CONFIG_FILE_OPTION=("--config-file" "${INPUT_CONFIG_FILE}")
 fi
 
 # if any additional args included, add them on
-TFSEC_ARGS_OPTION=()
 if [ -n "${INPUT_TFSEC_ARGS}" ]; then
   echo "Using specified args: ${INPUT_TFSEC_ARGS}"
-  # Split INPUT_TFSEC_ARGS into an array using read to avoid glob expansion
-  read -ra TFSEC_ARGS_OPTION <<< "${INPUT_TFSEC_ARGS}"
+  while IFS= read -r -d '' t; do TFSEC_ARGS_OPTION+=("$t"); done \
+    < <(printf '%s' "${INPUT_TFSEC_ARGS}" | xargs printf '%s\0')
 fi
 
-# if set, all dirs to be included,
+# if set, all dirs to be included
 if [ -n "${INPUT_FULL_REPO_SCAN}" ]; then
   echo "Forcing all directories to be scanned"
   TFSEC_ARGS_OPTION=("--force-all-dirs" "${TFSEC_ARGS_OPTION[@]}")

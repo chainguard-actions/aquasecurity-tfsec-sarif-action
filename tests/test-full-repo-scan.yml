@@ -1,4 +1,4 @@
-name: Test full_repo_scan input
+name: Test full repo scan with tfsec args
 on:
   workflow_dispatch:
 jobs:
@@ -6,26 +6,49 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up git origin reachable inside the Docker container
+        run: |
+          git config user.email "test@example.com"
+          git config user.name "Test User"
+          rm -rf "$GITHUB_WORKSPACE/.git-remote"
+          git init --bare "$GITHUB_WORKSPACE/.git-remote"
+          git push "$GITHUB_WORKSPACE/.git-remote" HEAD:refs/heads/act-harness
+          git remote set-url origin "$GITHUB_WORKSPACE/.git-remote" 2>/dev/null || \
+            git remote add origin "$GITHUB_WORKSPACE/.git-remote"
+
       - id: action
         uses: .
         with:
-          working_directory: actions/hardened/aquasecurity--tfsec-sarif-action/v0.1.4/tests/fixtures/terraform
-          sarif_file: /tmp/tfsec-full-repo.sarif
+          working_directory: tests/fixtures/terraform
+          sarif_file: full-scan.sarif
           full_repo_scan: "true"
-      - name: Assert sarif file was created
-        run: |
-          if [ ! -f /tmp/tfsec-full-repo.sarif ]; then
-            echo "FAIL: sarif file was not created at /tmp/tfsec-full-repo.sarif"
-            exit 1
-          fi
-          echo "PASS: sarif file exists"
-      - name: Assert return code output is set
+          tfsec_args: "--verbose"
+
+      - name: Assert tfsec-return-code output is set
         env:
-          ACTUAL: ${{ steps.action.outputs.tfsec-return-code }}
+          RETURN_CODE: ${{ steps.action.outputs.tfsec-return-code }}
         run: |
-          echo "actual tfsec-return-code: $ACTUAL"
-          if [ -z "$ACTUAL" ]; then
-            echo "FAIL: tfsec-return-code output was empty"
+          echo "tfsec-return-code: $RETURN_CODE"
+          if [ -z "$RETURN_CODE" ]; then
+            echo "FAIL: tfsec-return-code output is empty"
             exit 1
           fi
-          echo "PASS: tfsec-return-code=$ACTUAL"
+          echo "PASS: tfsec-return-code is '$RETURN_CODE'"
+
+      - name: Assert SARIF file was created
+        run: |
+          if [ ! -f "$GITHUB_WORKSPACE/full-scan.sarif" ]; then
+            echo "FAIL: full-scan.sarif was not created"
+            exit 1
+          fi
+          echo "PASS: full-scan.sarif exists"
+          cat "$GITHUB_WORKSPACE/full-scan.sarif"
+
+      - name: Assert SARIF file contains valid JSON
+        run: |
+          if ! python3 -c "import json, sys; json.load(open('$GITHUB_WORKSPACE/full-scan.sarif'))" 2>/dev/null; then
+            echo "FAIL: full-scan.sarif is not valid JSON"
+            exit 1
+          fi
+          echo "PASS: full-scan.sarif is valid JSON"
