@@ -1,5 +1,0 @@
-# tfsec configuration file for testing
-severity_overrides:
-  AVD-AWS-0001: NONE
-exclude:
-  - AVD-GEN-0001
